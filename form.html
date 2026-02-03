@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Car Price Predictor</title>
+  <style>
+    body {
+  margin: 0;
+  padding: 0;
+  background: #0d0d0d;
+  font-family: 'Segoe UI', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;   
+  align-items: center;      
+}
+
+    body::before {
+      content: "";
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 1200px;
+      height: 1200px;
+      background: radial-gradient(circle, rgba(0,170,255,0.25) 0%, transparent 70%);
+      transform: translate(-50%, -50%);
+      z-index: -2;
+    }
+
+    canvas#bgCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -1;
+    }
+
+    .glass-3d {
+  background: radial-gradient(circle at top left, rgba(0,170,255,0.12), rgba(0,0,0,0.85));
+  border-radius: 20px;
+  padding: 30px;
+  width: 95%;
+  max-width: 1400px;
+  height: auto;
+  min-height: 85vh;   /* fill most of the page */
+  border: 2px solid rgba(0,170,255,0.6);
+  box-shadow: 0 0 25px rgba(0,170,255,0.5), inset 0 0 15px rgba(0,170,255,0.3);
+  backdrop-filter: blur(15px);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+
+    @keyframes float {
+      0% { transform: translateY(0px); }
+      50% { transform: translateY(-8px); }
+      100% { transform: translateY(0px); }
+    }
+
+    @keyframes neonGlow {
+      from { box-shadow: 0 0 20px rgba(0,170,255,0.5), inset 0 0 10px rgba(0,170,255,0.3); }
+      to { box-shadow: 0 0 40px rgba(0,170,255,1), inset 0 0 20px rgba(0,170,255,0.7); }
+    }
+
+    /* 🔹 Centered Header */
+    .header-card {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 25px;
+      background: rgba(0, 170, 255, 0.15);
+      padding: 12px 20px;
+      border-radius: 12px;
+      border: 1px solid rgba(0,170,255,0.5);
+      box-shadow: 0 0 10px rgba(0,170,255,0.5);
+    }
+
+    .header-card img {
+      width: 40px;
+      height: auto;
+      filter: drop-shadow(0px 0px 8px rgba(0,170,255,0.8));
+    }
+
+    .header-card h2 {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: #00aaff;
+      margin: 0;
+    }
+
+    form {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  grid-template-rows: repeat(5, 1fr);
+  gap: 15px;
+  height: 100%;   /* force form to fill card */
+}
+
+
+.field-card {
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 10px;
+  padding: 8px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.3);
+  display: flex;
+  flex-direction: column;
+  justify-content: center; /* center labels + inputs */
+}
+
+
+
+    .field-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(0,170,255,0.7);
+    }
+
+    label {
+  color: #00ccff;
+  font-weight: 700;
+  font-size: 14px;
+  margin-bottom: 5px;
+  display: block;
+  text-shadow: 0 0 6px rgba(0, 204, 255, 0.7);
+  letter-spacing: 0.5px;
+}
+
+
+    input, select {
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: none;
+      font-size: 13px;
+      width: 100%;
+      outline: none;
+      transition: box-shadow 0.3s ease;
+    }
+
+    input:focus, select:focus {
+      box-shadow: 0 0 8px rgba(0,170,255,0.8);
+    }
+
+    .submit-btn {
+      grid-column: span 5;
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    button[type="submit"] {
+      background: linear-gradient(to right, #00aaff, #0055ff);
+      color: white;
+      padding: 12px 35px;
+      border: none;
+      font-size: 16px;
+      border-radius: 50px;
+      cursor: not-allowed;
+      opacity: 0.6;
+      box-shadow: 0 5px 15px rgba(0, 170, 255, 0.6);
+      transition: 0.3s ease;
+    }
+
+    button[type="submit"]:hover:enabled {
+      transform: scale(1.07);
+      box-shadow: 0 8px 20px rgba(0, 170, 255, 0.9);
+    }
+
+    .spinner {
+      border: 3px solid rgba(255, 255, 255, 0.3);
+      border-top: 3px solid #fff;
+      border-radius: 50%;
+      width: 18px;
+      height: 18px;
+      animation: spin 0.8s linear infinite;
+      display: inline-block;
+      margin-left: 10px;
+      vertical-align: middle;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+  <script>
+    function showSpinner() {
+      const btn = document.getElementById("submitBtn");
+      btn.innerHTML = "🚗 Predicting... <span class='spinner'></span>";
+    }
+
+    // Enable button only after all inputs are filled
+    window.onload = () => {
+      const inputs = document.querySelectorAll("input, select");
+      const submitBtn = document.getElementById("submitBtn");
+
+      function checkInputs() {
+        let allFilled = true;
+        inputs.forEach(input => {
+          if (!input.value) {
+            allFilled = false;
+          }
+        });
+        submitBtn.disabled = !allFilled;
+        if (allFilled) {
+          submitBtn.style.opacity = "1";
+          submitBtn.style.cursor = "pointer";
+        } else {
+          submitBtn.style.opacity = "0.6";
+          submitBtn.style.cursor = "not-allowed";
+        }
+      }
+
+      inputs.forEach(input => {
+        input.addEventListener("input", checkInputs);
+      });
+    }
+  </script>
+</head>
+<body>
+  <canvas id="bgCanvas"></canvas>
+
+  <div class="glass-3d">
+    <div class="header-card">
+      <img src="{{ url_for('static', filename='car.png') }}" alt="Car Logo">
+      <h2>Car Price Prediction Form</h2>
+    </div>
+
+    <form action="/predict" method="post" onsubmit="showSpinner()">
+      {% set float_fields = ['wheel-base', 'length', 'width', 'height', 'bore', 'stroke', 'compression ratio'] %}
+      {% set int_fields = ['symboling', 'normalized losses', 'curb-weight', 'engine-size', 'horsepower', 'peak-rpm', 'city-mpg', 'highway-mpg'] %}
+
+      {% for col in categorical + numerical %}
+        <div class="field-card">
+          <label for="{{ col }}">{{ col.replace('-', ' ').title() }}</label>
+          {% if col in categorical %}
+            <select name="{{ col }}" id="{{ col }}" required>
+              {% for val in unique_values[col] %}
+                <option value="{{ val }}">{{ val }}</option>
+              {% endfor %}
+            </select>
+          {% elif col in float_fields %}
+            <input type="number" name="{{ col }}" id="{{ col }}" step="any" placeholder="Enter {{ col }}" required>
+          {% elif col in int_fields %}
+            <input type="number" name="{{ col }}" id="{{ col }}" step="1" placeholder="Enter {{ col }}" required>
+          {% else %}
+            <input type="text" name="{{ col }}" id="{{ col }}" placeholder="Enter {{ col }}" required>
+          {% endif %}
+        </div>
+      {% endfor %}
+
+      <div class="submit-btn">
+        <button type="submit" id="submitBtn" disabled>🚗 Predict Car Price</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("bgCanvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const particles = [];
+    const speedLines = [];
+
+    for (let i = 0; i < 50; i++) {
+      particles.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        r: Math.random() * 3 + 1,
+        dx: (Math.random() - 0.5) * 0.5,
+        dy: (Math.random() - 0.5) * 0.5
+      });
+    }
+
+    for (let i = 0; i < 20; i++) {
+      speedLines.push({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        l: Math.random() * 100 + 50,
+        dx: Math.random() * -4 - 2
+      });
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = "rgba(0,170,255,0.8)";
+      particles.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+        p.x += p.dx;
+        p.y += p.dy;
+        if (p.x < 0 || p.x > canvas.width) p.dx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.dy *= -1;
+      });
+
+      ctx.strokeStyle = "rgba(0,170,255,0.4)";
+      ctx.lineWidth = 2;
+      speedLines.forEach(l => {
+        ctx.beginPath();
+        ctx.moveTo(l.x, l.y);
+        ctx.lineTo(l.x + l.l, l.y);
+        ctx.stroke();
+        l.x += l.dx;
+        if (l.x + l.l < 0) {
+          l.x = canvas.width + 100;
+          l.y = Math.random() * canvas.height;
+        }
+      });
+
+      requestAnimationFrame(draw);
+    }
+    draw();
+
+    window.addEventListener("resize", () => {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    });
+  </script>
+</body>
+</html>
