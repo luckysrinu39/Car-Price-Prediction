@@ -1,7 +1,7 @@
-# Automobile EDA and Prediction Project
+# Car Price Prediction Project
 
 ## Description
-This project is a Flask-based web application that performs Exploratory Data Analysis (EDA) on the automobile dataset and predicts outcomes using a machine learning model.
+This project is a Flask-based web application that performs Car price prediction on the automobile dataset and predicts outcomes using a machine learning model.
 
 ## Technologies Used
 - Python
@@ -27,3 +27,4 @@ python app.py
 
 3. Open in browser:
 http://127.0.0.1:5000
+
