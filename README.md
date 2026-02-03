@@ -1,30 +1,21 @@
-# Car Price Prediction Project
+# Car Price Prediction
 
 ## Description
-This project is a Flask-based web application that performs Car price prediction on the automobile dataset and predicts outcomes using a machine learning model.
+This project predicts car prices based on user input using machine learning and Flask.
 
 ## Technologies Used
 - Python
 - Flask
 - HTML/CSS
-- Machine Learning
+- Scikit-Learn
 - Pandas, Numpy
-- Scikit-learn
 
 ## Features
-- User-friendly web interface
-- Data analysis
-- Prediction using ML model
-- Interactive result page
+- User input form
+- ML prediction
+- Interactive UI
 
 ## How to Run
-
-1. Install requirements:
-pip install -r requirements.txt
-
-2. Run the application:
-python app.py
-
-3. Open in browser:
-http://127.0.0.1:5000
-
+1. pip install -r requirements.txt
+2. python app.py
+3. Open browser at http://127.0.0.1:5000
